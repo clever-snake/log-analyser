@@ -3,19 +3,6 @@ import sqlite3
 
 GROUPS = {"level":"level","service":"service","hour":"strftime('%H', timestamp)"}
 
-
-def errors_per_service(cur):
-    cur.execute("SELECT service, COUNT(*) AS errors FROM logs WHERE level = 'ERROR' GROUP BY service ORDER BY errors DESC")
-    rows = cur.fetchall()
-    for row in rows:
-        print(row[0],row[1])
-
-def errors_per_hour(cur):
-    cur.execute("SELECT strftime('%H', timestamp) AS hour, COUNT(*) AS errors FROM logs WHERE level = 'ERROR' GROUP BY hour ORDER BY hour")
-    rows = cur.fetchall()
-    for row in rows:
-        print(row[0],row[1])
-
 def build_queries(args):
 
     conditions = []
