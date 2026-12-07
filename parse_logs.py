@@ -1,3 +1,6 @@
+import sqlite3
+
+
 levels = ["INFO","WARNING","ERROR"]
 
 def parse_line(line):
@@ -24,6 +27,14 @@ with open ("app.log","r") as r:
         else:
             rows.append(result)
 
-print(len(rows))
-print(count)
-print(rows[:3])
+conn = sqlite3.connect("logs.db")
+cur = conn.cursor()
+
+cur.execute("DROP TABLE IF EXISTS logs")
+cur.execute("CREATE TABLE logs(id INTEGER PRIMARY KEY, timestamp TEXT, level TEXT, service TEXT, message TEXT)")
+cur.executemany("INSERT INTO logs (timestamp,level,service,message) VALUES (?,?,?,?)" ,rows)
+conn.commit()
+cur.execute("SELECT COUNT(*) FROM logs")
+result=cur.fetchone()
+print(result)
+conn.close()
