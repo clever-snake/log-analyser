@@ -18,12 +18,12 @@ def parse_line(line):
 
 
 with open ("app.log","r") as r:
-    count = 0
+    skipped = 0
     rows = []
     for line in r:
         result = parse_line(line)
         if result == None:
-            count+=1
+            skipped+=1
         else:
             rows.append(result)
 
@@ -35,6 +35,7 @@ cur.execute("CREATE TABLE logs(id INTEGER PRIMARY KEY, timestamp TEXT, level TEX
 cur.executemany("INSERT INTO logs (timestamp,level,service,message) VALUES (?,?,?,?)" ,rows)
 conn.commit()
 cur.execute("SELECT COUNT(*) FROM logs")
-result=cur.fetchone()
-print(result)
+in_db = cur.fetchone()[0]
+print(f"Loaded {len(rows)} lines, skipped {skipped} corrupted lines.")
+print(f"Rows in database: {in_db}")
 conn.close()
